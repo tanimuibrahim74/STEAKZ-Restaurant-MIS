@@ -1,12 +1,13 @@
-// Admin controller — system-wide. Use cases: Manage Users, Assign Roles,
-// Manage Branches, Manage Promotions.
+// Admin controller — system-wide
 
 const { asyncHandler, ApiError } = require("../utils/errors");
 const prisma = require("../config/prisma");
+const bcrypt = require("bcryptjs");
 
-// ---- Users ----------------------------------------------------------------
+/* ===========================
+   USERS
+=========================== */
 
-// GET /api/admin/users
 const listUsers = asyncHandler(async (_req, res) => {
   const users = await prisma.user.findMany({
     include: {
@@ -20,29 +21,80 @@ const listUsers = asyncHandler(async (_req, res) => {
   res.json(users);
 });
 
-// POST /api/admin/users
-const createUser = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "createUser not implemented");
+const createUser = asyncHandler(async (req, res) => {
+  const {
+    name,
+    email,
+    password,
+    role,
+    branchId,
+  } = req.body;
+
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (existingUser) {
+    throw new ApiError(
+      400,
+      "User already exists"
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(
+    password || "Steakz@2025",
+    10
+  );
+
+  const user = await prisma.user.create({
+    data: {
+      name,
+      email,
+      passwordHash,
+      role,
+      branchId: branchId
+        ? Number(branchId)
+        : null,
+    },
+  });
+
+  res.status(201).json(user);
 });
 
-// PUT /api/admin/users/:id
 const updateUser = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "updateUser not implemented");
+  throw new ApiError(
+    501,
+    "updateUser not implemented"
+  );
 });
 
-// DELETE /api/admin/users/:id
-const deleteUser = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "deleteUser not implemented");
+const deleteUser = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  await prisma.user.delete({
+    where: {
+      userId: Number(id),
+    },
+  });
+
+  res.json({
+    message: "User deleted",
+  });
 });
 
-// PATCH /api/admin/users/:id/role
 const assignRole = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "assignRole not implemented");
+  throw new ApiError(
+    501,
+    "assignRole not implemented"
+  );
 });
 
-// ---- Branches -------------------------------------------------------------
+/* ===========================
+   BRANCHES
+=========================== */
 
-// GET /api/admin/branches
 const listBranches = asyncHandler(async (_req, res) => {
   const branches = await prisma.branch.findMany({
     orderBy: {
@@ -53,43 +105,112 @@ const listBranches = asyncHandler(async (_req, res) => {
   res.json(branches);
 });
 
-// POST /api/admin/branches
-const createBranch = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "createBranch not implemented");
-});
+const createBranch = asyncHandler(async (req, res) => {
+  const { name, city, address } = req.body;
 
-// PUT /api/admin/branches/:id
-const updateBranch = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "updateBranch not implemented");
-});
-
-// ---- Promotions -----------------------------------------------------------
-
-// GET /api/admin/promotions
-const listPromotions = asyncHandler(async (_req, res) => {
-  const promotions = await prisma.promotion.findMany({
-    include: {
-      branch: true,
+  const branch = await prisma.branch.create({
+    data: {
+      name,
+      city,
+      address,
     },
   });
+
+  res.status(201).json(branch);
+});
+
+const updateBranch = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { name, city, address } = req.body;
+
+  const branch = await prisma.branch.update({
+    where: {
+      branchId: Number(id),
+    },
+    data: {
+      name,
+      city,
+      address,
+    },
+  });
+
+  res.json(branch);
+});
+
+const deleteBranch = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  await prisma.branch.delete({
+    where: {
+      branchId: Number(id),
+    },
+  });
+
+  res.json({
+    message: "Branch deleted",
+  });
+});
+
+/* ===========================
+   PROMOTIONS
+=========================== */
+
+const listPromotions = asyncHandler(async (_req, res) => {
+  const promotions =
+    await prisma.promotion.findMany({
+      include: {
+        branch: true,
+      },
+    });
 
   res.json(promotions);
 });
 
-// POST /api/admin/promotions
-const createPromotion = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "createPromotion not implemented");
-});
+const createPromotion = asyncHandler(
+  async (req, res) => {
+    const {
+      title,
+      description,
+      branchId,
+    } = req.body;
 
-// PUT /api/admin/promotions/:id
-const updatePromotion = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "updatePromotion not implemented");
-});
+    const promotion =
+      await prisma.promotion.create({
+        data: {
+          title,
+          description,
+          branchId: Number(branchId),
+        },
+      });
 
-// DELETE /api/admin/promotions/:id
-const deletePromotion = asyncHandler(async (_req, _res) => {
-  throw new ApiError(501, "deletePromotion not implemented");
-});
+    res.status(201).json(promotion);
+  }
+);
+
+const updatePromotion = asyncHandler(
+  async (_req, _res) => {
+    throw new ApiError(
+      501,
+      "updatePromotion not implemented"
+    );
+  }
+);
+
+const deletePromotion = asyncHandler(
+  async (req, res) => {
+    const { id } = req.params;
+
+    await prisma.promotion.delete({
+      where: {
+        promotionId: Number(id),
+      },
+    });
+
+    res.json({
+      message: "Promotion deleted",
+    });
+  }
+);
 
 module.exports = {
   listUsers,
@@ -97,9 +218,12 @@ module.exports = {
   updateUser,
   deleteUser,
   assignRole,
+
   listBranches,
   createBranch,
   updateBranch,
+  deleteBranch,
+
   listPromotions,
   createPromotion,
   updatePromotion,

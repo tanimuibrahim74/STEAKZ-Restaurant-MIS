@@ -64,38 +64,176 @@ async function main() {
 
   console.log(`  ${branches.length * 5} restaurant tables created.`);
 
-  // 3) Menu Items
-  await prisma.menuItem.createMany({
-    data: [
-      {
-        name: "Ribeye Steak",
-        price: 24.99,
-        category: "MAIN",
-      },
-      {
-        name: "Sirloin Steak",
-        price: 21.99,
-        category: "MAIN",
-      },
-      {
-        name: "Chicken Burger",
-        price: 12.99,
-        category: "MAIN",
-      },
-      {
-        name: "French Fries",
-        price: 4.99,
-        category: "SIDE",
-      },
-      {
-        name: "Coca-Cola",
-        price: 2.99,
-        category: "DRINK",
-      },
-    ],
-  });
+// 3) Menu Items
+await prisma.menuItem.createMany({
+  data: [
 
-  console.log("  5 menu items created.");
+    // STARTERS
+    {
+      name: "Garlic Bread",
+      price: 5.99,
+      category: "STARTER",
+    },
+    {
+      name: "Chicken Wings",
+      price: 8.99,
+      category: "STARTER",
+    },
+    {
+      name: "Calamari",
+      price: 9.99,
+      category: "STARTER",
+    },
+
+    // PREMIUM STEAKS
+    {
+      name: "Ribeye Steak",
+      price: 24.99,
+      category: "MAIN",
+    },
+    {
+      name: "Sirloin Steak",
+      price: 21.99,
+      category: "MAIN",
+    },
+    {
+      name: "Fillet Steak",
+      price: 28.99,
+      category: "MAIN",
+    },
+    {
+      name: "Tomahawk Steak",
+      price: 49.99,
+      category: "MAIN",
+    },
+    {
+      name: "Wagyu Steak",
+      price: 69.99,
+      category: "MAIN",
+    },
+    {
+      name: "T-Bone Steak",
+      price: 39.99,
+      category: "MAIN",
+    },
+    {
+      name: "Rump Steak",
+      price: 22.99,
+      category: "MAIN",
+    },
+
+    // BURGERS
+    {
+      name: "Chicken Burger",
+      price: 12.99,
+      category: "MAIN",
+    },
+    {
+      name: "Classic Beef Burger",
+      price: 13.99,
+      category: "MAIN",
+    },
+    {
+      name: "Cheese Burger",
+      price: 14.99,
+      category: "MAIN",
+    },
+    {
+      name: "Bacon Burger",
+      price: 15.99,
+      category: "MAIN",
+    },
+    {
+      name: "Wagyu Burger",
+      price: 19.99,
+      category: "MAIN",
+    },
+
+    // SIDES
+    {
+      name: "French Fries",
+      price: 4.99,
+      category: "SIDE",
+    },
+    {
+      name: "Sweet Potato Fries",
+      price: 5.99,
+      category: "SIDE",
+    },
+    {
+      name: "Onion Rings",
+      price: 5.99,
+      category: "SIDE",
+    },
+    {
+      name: "Mac and Cheese",
+      price: 6.99,
+      category: "SIDE",
+    },
+
+    // DESSERTS
+    {
+      name: "Cheesecake",
+      price: 6.99,
+      category: "DESSERT",
+    },
+    {
+      name: "Chocolate Brownie",
+      price: 5.99,
+      category: "DESSERT",
+    },
+    {
+      name: "Chocolate Lava Cake",
+      price: 7.99,
+      category: "DESSERT",
+    },
+    {
+      name: "Vanilla Ice Cream",
+      price: 4.99,
+      category: "DESSERT",
+    },
+
+    // DRINKS
+    {
+      name: "Coca-Cola",
+      price: 2.99,
+      category: "DRINK",
+    },
+    {
+      name: "Fresh Juice",
+      price: 3.99,
+      category: "DRINK",
+    },
+    {
+      name: "Coffee",
+      price: 2.99,
+      category: "DRINK",
+    },
+    {
+      name: "Tea",
+      price: 2.49,
+      category: "DRINK",
+    },
+    {
+      name: "Soft Drinks",
+      price: 3.49,
+      category: "DRINK",
+    },
+    {
+      name: "Still Water",
+      price: 2.49,
+      category: "DRINK",
+    },
+    {
+      name: "Sparkling Water",
+      price: 2.99,
+      category: "DRINK",
+    },
+
+  ],
+});
+
+console.log("  28 menu items created.");
   // Promotions
 await prisma.promotion.createMany({
   data: [

@@ -4,7 +4,9 @@ import api from "../services/api";
 function Admin() {
   const [users, setUsers] = useState([]);
   const [branches, setBranches] = useState([]);
+  const [promotions, setPromotions] = useState([]);
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("dashboard");
 
   useEffect(() => {
     loadData();
@@ -13,11 +15,6 @@ function Admin() {
   const loadData = async () => {
     try {
       const token = localStorage.getItem("token");
-
-      if (!token) {
-        setError("No token found");
-        return;
-      }
 
       const usersRes = await api.get("/admin/users", {
         headers: {
@@ -31,8 +28,15 @@ function Admin() {
         },
       });
 
+      const promotionsRes = await api.get("/admin/promotions", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
       setUsers(usersRes.data);
       setBranches(branchesRes.data);
+      setPromotions(promotionsRes.data);
       setError("");
     } catch (err) {
       console.error(err);
@@ -41,8 +45,7 @@ function Admin() {
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.clear();
     window.location.reload();
   };
 
@@ -50,188 +53,252 @@ function Admin() {
     <div
       style={{
         minHeight: "100vh",
-        background: "#0a0a0a",
-        color: "white",
+        background: "#0e0700",
+        color: "#f0e6cc",
         padding: "40px",
       }}
     >
+      {/* Header */}
+
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "40px",
+          marginBottom: "30px",
         }}
       >
-        <h1
-          style={{
-            color: "#b8860b",
-            letterSpacing: "2px",
-          }}
-        >
-          🥩 STEAKZ ADMIN DASHBOARD
+        <h1 style={{ color: "#c9a050" }}>
+          STEAKZ Admin Dashboard
         </h1>
 
         <button
+          className="hero-btn-primary"
           onClick={logout}
-          style={{
-            background: "#b8860b",
-            color: "#000",
-            border: "none",
-            padding: "12px 25px",
-            borderRadius: "8px",
-            fontWeight: "bold",
-            cursor: "pointer",
-          }}
         >
           Logout
         </button>
       </div>
 
-      {error && (
-        <p style={{ color: "#ff6b6b" }}>
-          {error}
-        </p>
-      )}
-
-      <h2
-        style={{
-          color: "#b8860b",
-          marginBottom: "25px",
-        }}
-      >
-        System Overview
-      </h2>
+      {/* Navigation */}
 
       <div
         style={{
           display: "flex",
-          gap: "25px",
+          gap: "15px",
+          marginBottom: "40px",
           flexWrap: "wrap",
-          marginBottom: "50px",
         }}
       >
-        <div
-          style={{
-            background: "#111",
-            border: "1px solid #b8860b",
-            borderRadius: "15px",
-            padding: "30px",
-            minWidth: "220px",
-            boxShadow:
-              "0 0 20px rgba(184,134,11,0.15)",
-          }}
+        <button
+          className="hero-btn-primary"
+          onClick={() => setActiveTab("dashboard")}
         >
-          <h3
-            style={{
-              color: "#cccccc",
-              marginBottom: "10px",
-            }}
-          >
-            Total Users
-          </h3>
+          Dashboard
+        </button>
 
-          <h1
-            style={{
-              color: "#b8860b",
-              fontSize: "50px",
-              margin: 0,
-            }}
-          >
-            {users.length}
-          </h1>
-        </div>
-
-        <div
-          style={{
-            background: "#111",
-            border: "1px solid #b8860b",
-            borderRadius: "15px",
-            padding: "30px",
-            minWidth: "220px",
-            boxShadow:
-              "0 0 20px rgba(184,134,11,0.15)",
-          }}
+        <button
+          className="hero-btn-primary"
+          onClick={() => setActiveTab("users")}
         >
-          <h3
-            style={{
-              color: "#cccccc",
-              marginBottom: "10px",
-            }}
-          >
-            Total Branches
-          </h3>
+          Users
+        </button>
 
-          <h1
-            style={{
-              color: "#b8860b",
-              fontSize: "50px",
-              margin: 0,
-            }}
-          >
-            {branches.length}
-          </h1>
-        </div>
+        <button
+          className="hero-btn-primary"
+          onClick={() => setActiveTab("branches")}
+        >
+          Branches
+        </button>
+
+        <button
+          className="hero-btn-primary"
+          onClick={() => setActiveTab("promotions")}
+        >
+          Promotions
+        </button>
       </div>
 
-      <h2
-        style={{
-          color: "#b8860b",
-          marginBottom: "25px",
-        }}
-      >
-        Restaurant Branches
-      </h2>
+      {error && (
+        <p style={{ color: "red" }}>
+          {error}
+        </p>
+      )}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fill, minmax(320px, 1fr))",
-          gap: "20px",
-        }}
-      >
-        {branches.map((branch) => (
+      {/* DASHBOARD */}
+
+      {activeTab === "dashboard" && (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(auto-fit,minmax(220px,1fr))",
+            gap: "20px",
+          }}
+        >
+          <DashboardCard
+            title="Total Users"
+            value={users.length}
+          />
+
+          <DashboardCard
+            title="Total Branches"
+            value={branches.length}
+          />
+
+          <DashboardCard
+            title="Promotions"
+            value={promotions.length}
+          />
+        </div>
+      )}
+
+      {/* USERS */}
+
+      {activeTab === "users" && (
+        <>
+          <h2
+            style={{
+              color: "#c9a050",
+              marginBottom: "20px",
+            }}
+          >
+            System Users
+          </h2>
+
           <div
-            key={branch.branchId}
             style={{
-              background: "#111",
-              border: "1px solid #b8860b",
-              borderRadius: "15px",
-              padding: "25px",
-              boxShadow:
-                "0 0 20px rgba(184,134,11,0.15)",
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fill,minmax(320px,1fr))",
+              gap: "20px",
             }}
           >
-            <h3
-              style={{
-                color: "#b8860b",
-                marginBottom: "10px",
-              }}
-            >
-              {branch.name}
-            </h3>
+            {users.map((user) => (
+              <div
+                key={user.userId}
+                style={{
+                  background: "#16100a",
+                  border: "1px solid #c9a050",
+                  borderRadius: "12px",
+                  padding: "20px",
+                }}
+              >
+                <h3>{user.name}</h3>
 
-            <p
-              style={{
-                color: "#ffffff",
-                marginBottom: "5px",
-              }}
-            >
-              {branch.city}
-            </p>
+                <p>{user.email}</p>
 
-            <p
-              style={{
-                color: "#cccccc",
-                fontSize: "14px",
-              }}
-            >
-              {branch.address}
-            </p>
+                <p>{user.role}</p>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      )}
+
+      {/* BRANCHES */}
+
+      {activeTab === "branches" && (
+        <>
+          <h2
+            style={{
+              color: "#c9a050",
+              marginBottom: "20px",
+            }}
+          >
+            Restaurant Branches
+          </h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fill,minmax(320px,1fr))",
+              gap: "20px",
+            }}
+          >
+            {branches.map((branch) => (
+              <div
+                key={branch.branchId}
+                style={{
+                  background: "#16100a",
+                  border: "1px solid #c9a050",
+                  borderRadius: "12px",
+                  padding: "20px",
+                }}
+              >
+                <h3>{branch.name}</h3>
+
+                <p>{branch.city}</p>
+
+                <p>{branch.address}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* PROMOTIONS */}
+
+      {activeTab === "promotions" && (
+        <>
+          <h2
+            style={{
+              color: "#c9a050",
+              marginBottom: "20px",
+            }}
+          >
+            Promotions
+          </h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fill,minmax(320px,1fr))",
+              gap: "20px",
+            }}
+          >
+            {promotions.map((promo) => (
+              <div
+                key={promo.promotionId}
+                style={{
+                  background: "#16100a",
+                  border: "1px solid #c9a050",
+                  borderRadius: "12px",
+                  padding: "20px",
+                }}
+              >
+                <h3>{promo.title}</h3>
+
+                <p>{promo.description}</p>
+
+                <p>
+                  Branch:{" "}
+                  {promo.branch?.name || "N/A"}
+                </p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DashboardCard({ title, value }) {
+  return (
+    <div
+      style={{
+        background: "#16100a",
+        border: "1px solid #c9a050",
+        borderRadius: "12px",
+        padding: "25px",
+      }}
+    >
+      <h3 style={{ color: "#c9a050" }}>
+        {title}
+      </h3>
+
+      <h1>{value}</h1>
     </div>
   );
 }

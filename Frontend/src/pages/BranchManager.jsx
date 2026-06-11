@@ -2,16 +2,36 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 
 function BranchManager() {
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [orders, setOrders] = useState([]);
+  const [stats, setStats] = useState({
+    orders: 0,
+    staff: 0,
+  });
+
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
+    loadDashboard();
     loadOrders();
   }, []);
 
+  const loadDashboard = async () => {
+    try {
+      const res = await api.get("/bm/dashboard", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setStats(res.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const loadOrders = async () => {
     try {
-      const token = localStorage.getItem("token");
-
       const res = await api.get("/bm/orders", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -25,28 +45,20 @@ function BranchManager() {
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.clear();
     window.location.reload();
   };
-
-  const pendingOrders = orders.filter(
-    (o) => o.status === "PENDING"
-  ).length;
-
-  const completedOrders = orders.filter(
-    (o) => o.status === "COMPLETED"
-  ).length;
 
   return (
     <div
       style={{
         minHeight: "100vh",
-        background: "#0a0a0a",
-        color: "white",
+        background: "#0e0700",
+        color: "#f0e6cc",
         padding: "40px",
       }}
     >
+      {/* Header */}
       <div
         style={{
           display: "flex",
@@ -57,88 +69,114 @@ function BranchManager() {
       >
         <h1
           style={{
-            color: "#b8860b",
-            letterSpacing: "2px",
+            color: "#c9a050",
+            margin: 0,
           }}
         >
-          🏢 BRANCH MANAGER DASHBOARD
+          Branch Manager Dashboard
         </h1>
 
         <button
           onClick={logout}
           style={{
-            background: "#b8860b",
+            background: "#c9a050",
             color: "#000",
             border: "none",
-            padding: "12px 25px",
+            padding: "12px 24px",
             borderRadius: "8px",
-            fontWeight: "bold",
             cursor: "pointer",
+            fontWeight: "bold",
           }}
         >
           Logout
         </button>
       </div>
 
-      <h2
-        style={{
-          color: "#b8860b",
-          marginBottom: "25px",
-        }}
-      >
-        Branch Overview
-      </h2>
-
+      {/* Navigation */}
       <div
         style={{
           display: "flex",
-          gap: "25px",
-          flexWrap: "wrap",
-          marginBottom: "50px",
+          gap: "15px",
+          marginBottom: "30px",
         }}
       >
-        <DashboardCard
-          title="Total Orders"
-          value={orders.length}
-        />
-
-        <DashboardCard
-          title="Pending Orders"
-          value={pendingOrders}
-        />
-
-        <DashboardCard
-          title="Completed Orders"
-          value={completedOrders}
-        />
-      </div>
-
-      <h2
-        style={{
-          color: "#b8860b",
-          marginBottom: "25px",
-        }}
-      >
-        Branch Orders
-      </h2>
-
-      {orders.length === 0 ? (
-        <div
+        <button
+          onClick={() => setActiveTab("dashboard")}
           style={{
-            background: "#111",
-            border: "1px solid #b8860b",
-            borderRadius: "15px",
-            padding: "25px",
+            padding: "12px 20px",
+            background:
+              activeTab === "dashboard" ? "#c9a050" : "#16100a",
+            color:
+              activeTab === "dashboard" ? "#000" : "#f0e6cc",
+            border: "1px solid #c9a050",
+            borderRadius: "8px",
+            cursor: "pointer",
           }}
         >
-          No orders found.
+          Dashboard
+        </button>
+
+        <button
+          onClick={() => setActiveTab("orders")}
+          style={{
+            padding: "12px 20px",
+            background:
+              activeTab === "orders" ? "#c9a050" : "#16100a",
+            color:
+              activeTab === "orders" ? "#000" : "#f0e6cc",
+            border: "1px solid #c9a050",
+            borderRadius: "8px",
+            cursor: "pointer",
+          }}
+        >
+          Orders
+        </button>
+
+        <button
+          onClick={() => setActiveTab("reports")}
+          style={{
+            padding: "12px 20px",
+            background:
+              activeTab === "reports" ? "#c9a050" : "#16100a",
+            color:
+              activeTab === "reports" ? "#000" : "#f0e6cc",
+            border: "1px solid #c9a050",
+            borderRadius: "8px",
+            cursor: "pointer",
+          }}
+        >
+          Reports
+        </button>
+      </div>
+
+      {/* Dashboard */}
+      {activeTab === "dashboard" && (
+        <div
+          style={{
+            display: "flex",
+            gap: "20px",
+            flexWrap: "wrap",
+          }}
+        >
+          <DashboardCard
+            title="Total Orders"
+            value={stats.orders}
+          />
+
+          <DashboardCard
+            title="Branch Staff"
+            value={stats.staff}
+          />
         </div>
-      ) : (
+      )}
+
+      {/* Orders */}
+      {activeTab === "orders" && (
         <div
           style={{
             display: "grid",
             gridTemplateColumns:
-              "repeat(auto-fill, minmax(320px, 1fr))",
+              "repeat(auto-fill, minmax(300px, 1fr))",
             gap: "20px",
           }}
         >
@@ -146,32 +184,36 @@ function BranchManager() {
             <div
               key={order.orderId}
               style={{
-                background: "#111",
-                border: "1px solid #b8860b",
-                borderRadius: "15px",
-                padding: "25px",
-                boxShadow:
-                  "0 0 20px rgba(184,134,11,0.15)",
+                background: "#16100a",
+                border: "1px solid #c9a050",
+                borderRadius: "12px",
+                padding: "20px",
               }}
             >
-              <h3
-                style={{
-                  color: "#b8860b",
-                  marginBottom: "15px",
-                }}
-              >
-                Order #{order.orderId}
-              </h3>
-
-              <p style={{ color: "#ffffff" }}>
-                Status: {order.status}
-              </p>
-
-              <p style={{ color: "#cccccc" }}>
-                Table: {order.tableId}
-              </p>
+              <h3>Order #{order.orderId}</h3>
+              <p>Status: {order.status}</p>
+              <p>Table: {order.tableId}</p>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Reports */}
+      {activeTab === "reports" && (
+        <div
+          style={{
+            background: "#16100a",
+            border: "1px solid #c9a050",
+            borderRadius: "12px",
+            padding: "30px",
+          }}
+        >
+          <h2 style={{ color: "#c9a050" }}>
+            Branch Reports
+          </h2>
+
+          <p>Total Orders: {stats.orders}</p>
+          <p>Total Staff: {stats.staff}</p>
         </div>
       )}
     </div>
@@ -182,28 +224,19 @@ function DashboardCard({ title, value }) {
   return (
     <div
       style={{
-        background: "#111",
-        border: "1px solid #b8860b",
-        borderRadius: "15px",
+        background: "#16100a",
+        border: "1px solid #c9a050",
+        borderRadius: "12px",
         padding: "30px",
         minWidth: "220px",
-        boxShadow:
-          "0 0 20px rgba(184,134,11,0.15)",
       }}
     >
-      <h3
-        style={{
-          color: "#cccccc",
-          marginBottom: "10px",
-        }}
-      >
-        {title}
-      </h3>
+      <h3>{title}</h3>
 
       <h1
         style={{
-          color: "#b8860b",
-          fontSize: "50px",
+          color: "#c9a050",
+          fontSize: "48px",
           margin: 0,
         }}
       >

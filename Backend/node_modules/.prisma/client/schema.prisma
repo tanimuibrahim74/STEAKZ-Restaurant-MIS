@@ -121,12 +121,13 @@ model RestaurantTable {
 // MENU_ITEM — global catalogue (no branch link, per ERD).
 // ERD fields: menuItemId PK, name, price, category.
 model MenuItem {
-  menuItemId Int          @id @default(autoincrement())
-  name       String
-  price      Float
-  category   MenuCategory
+  menuItemId  Int          @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  category    MenuCategory
 
-  orderItems OrderItem[] // "appears in" (1:N)
+  orderItems OrderItem[]
 
   @@map("menu_items")
 }

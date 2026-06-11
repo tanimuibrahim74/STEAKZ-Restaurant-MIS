@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 
 import Home from "./public/Home";
 import Menu from "./public/Menu";
@@ -27,13 +28,28 @@ function PublicWebsite({ setShowLogin }) {
   };
 
   return (
-    <div>
+    <div
+      style={{
+        background: "#0e0700",
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
       <Navbar
         setPage={setPage}
         setShowLogin={setShowLogin}
       />
 
-      {renderPage()}
+      <main
+        style={{
+          flex: 1,
+        }}
+      >
+        {renderPage()}
+      </main>
+
+      <Footer setPage={setPage} />
     </div>
   );
 }

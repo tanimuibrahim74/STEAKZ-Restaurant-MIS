@@ -7,6 +7,20 @@ import burgerImg from "../../assets/images/burger.jpg";
 import friesImg from "../../assets/images/fries.jpg";
 import cokeImg from "../../assets/images/coke.jpg";
 
+import garlicBreadImg from "../../assets/images/garlicbread.jpg";
+import wingsImg from "../../assets/images/wings.jpg";
+import calamariImg from "../../assets/images/calamari.jpg";
+import tomahawkImg from "../../assets/images/tomahawk.jpg";
+import filletImg from "../../assets/images/fillet.jpg";
+import wagyuImg from "../../assets/images/wagyu.jpg";
+import onionRingsImg from "../../assets/images/onionrings.jpg";
+import cheesecakeImg from "../../assets/images/cheesecake.jpg";
+import brownieImg from "../../assets/images/brownie.jpg";
+import coffeeImg from "../../assets/images/coffee.jpg";
+import teaImg from "../../assets/images/tea.jpg";
+import juiceImg from "../../assets/images/fresh juices.jpg";
+import sodasImg from "../../assets/images/sodas.jpg";
+
 function Menu() {
   const [menuItems, setMenuItems] = useState([]);
 
@@ -23,18 +37,35 @@ function Menu() {
     }
   };
 
-  const getImage = (name) => {
-    const itemName = name.toLowerCase();
+ const getImage = (name) => {
+  const itemName = name.toLowerCase();
 
-    if (itemName.includes("ribeye")) return ribeyeImg;
-    if (itemName.includes("sirloin")) return sirloinImg;
-    if (itemName.includes("burger")) return burgerImg;
-    if (itemName.includes("fries")) return friesImg;
-    if (itemName.includes("cola")) return cokeImg;
+  if (itemName.includes("garlic")) return garlicBreadImg;
+  if (itemName.includes("wing")) return wingsImg;
+  if (itemName.includes("calamari")) return calamariImg;
 
-    return ribeyeImg;
-  };
+  if (itemName.includes("tomahawk")) return tomahawkImg;
+  if (itemName.includes("wagyu")) return wagyuImg;
+  if (itemName.includes("fillet")) return filletImg;
+  if (itemName.includes("ribeye")) return ribeyeImg;
+  if (itemName.includes("sirloin")) return sirloinImg;
 
+  if (itemName.includes("burger")) return burgerImg;
+
+  if (itemName.includes("fries")) return friesImg;
+  if (itemName.includes("onion")) return onionRingsImg;
+
+  if (itemName.includes("cheesecake")) return cheesecakeImg;
+  if (itemName.includes("brownie")) return brownieImg;
+
+  if (itemName.includes("coffee")) return coffeeImg;
+  if (itemName.includes("tea")) return teaImg;
+  if (itemName.includes("juice")) return juiceImg;
+  if (itemName.includes("cola")) return cokeImg;
+  if (itemName.includes("soft")) return sodasImg;
+
+  return ribeyeImg;
+}; 
   return (
     <div
       style={{

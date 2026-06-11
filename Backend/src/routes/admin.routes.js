@@ -11,19 +11,23 @@ router.use(
   authorize(ROLES.ADMIN)
 );
 
-// Users
+/* USERS */
+
 router.get("/users", ctrl.listUsers);
 router.post("/users", ctrl.createUser);
 router.put("/users/:id", ctrl.updateUser);
 router.delete("/users/:id", ctrl.deleteUser);
 router.patch("/users/:id/role", ctrl.assignRole);
 
-// Branches
+/* BRANCHES */
+
 router.get("/branches", ctrl.listBranches);
 router.post("/branches", ctrl.createBranch);
 router.put("/branches/:id", ctrl.updateBranch);
+router.delete("/branches/:id", ctrl.deleteBranch);
 
-// Promotions
+/* PROMOTIONS */
+
 router.get("/promotions", ctrl.listPromotions);
 router.post("/promotions", ctrl.createPromotion);
 router.put("/promotions/:id", ctrl.updatePromotion);
